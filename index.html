@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DecoFlor Gestión — Demo Interactiva (C/ Alemania + Hospital Universitario)</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #f9f7f2;
+      --border: #e5dfd3;
+      --text: #1f2924;
+      --muted: #617068;
+      --primary: #1b4332;
+      --primary-hover: #143326;
+      --primary-soft: #e8f3ee;
+      --accent: #b5835a;
+      --accent-soft: #f7efe8;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --warn: #b54708;
+      --warn-soft: #fffaeb;
+      --info: #175cd3;
+      --info-soft: #eff8ff;
+      --ok: #067647;
+      --ok-soft: #ecfdf3;
+      --shadow: 0 10px 30px rgba(27, 67, 50, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior tipo programa de escritorio */
+    .desktop-bar {
+      background: #132a1f;
+      color: #d8e7df;
+      padding: 8px 18px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .desktop-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .win-dots { display: flex; gap: 6px; }
+    .win-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot-r { background: #ef5350; }
+    .dot-y { background: #ffca28; }
+    .dot-g { background: #66bb6a; }
+
+    .badge-offline {
+      background: rgba(102, 187, 106, 0.16);
+      color: #9be7a0;
+      border: 1px solid rgba(102, 187, 106, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    /* Banner informativo de demo */
+    .demo-banner {
+      background: linear-gradient(90deg, #f7efe8, #eef6f2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .demo-banner strong { color: var(--primary); }
+    .demo-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Layout principal */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #2d6a4f);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; color: var(--primary); }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+
+    .sede-box label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .sede-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-menu { display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-soft); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .nav-count {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.07);
+      font-weight: 700;
+    }
+    .nav-btn.active .nav-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .sidebar-card {
+      margin-top: auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sidebar-card strong { color: var(--primary); display: block; margin-bottom: 4px; font-size: 12.5px; }
+    .sidebar-card p { margin-bottom: 4px; }
+
+    /* Main content */
+    .main {
+      padding: 22px 26px 40px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .topbar h1 { font-size: 22px; color: var(--primary); }
+    .topbar p { font-size: 13px; color: var(--muted); }
+    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-soft); border-color: #c8bfb0; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(0.95); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecdca; }
+    .btn-danger:hover { background: #fee4e2; }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Barra de filtros */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      background: var(--surface-soft);
+    }
+    .search-input:focus { outline: 2px solid rgba(27, 67, 50, 0.2); border-color: var(--primary); background: #fff; }
+
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Tabla de encargos */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f0ece3;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fbfaf7; }
+
+    .order-id { font-weight: 800; color: var(--primary); font-size: 13px; }
+    .muted-sm { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+    .card-quote {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 8px;
+      background: var(--accent-soft);
+      color: #6b4528;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-style: italic;
+    }
+
+    /* Etiquetas de estado y categoría */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-pendiente { background: var(--warn-soft); color: var(--warn); }
+    .st-preparacion { background: var(--info-soft); color: var(--info); }
+    .st-reparto { background: #f4f3ff; color: #5925dc; }
+    .st-entregado { background: var(--ok-soft); color: var(--ok); }
+
+    .cat-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .cat-hospital { background: #eff8ff; color: #175cd3; }
+    .cat-tanatorio { background: #f2f4f7; color: #344054; }
+    .cat-boda { background: #fdf2fa; color: #c11574; }
+
+    .money-ok { color: var(--ok); font-weight: 700; }
+    .money-due { color: var(--danger); font-weight: 700; }
+
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Vistas secundarias: Reparto y Caja */
+    .hidden { display: none !important; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card-box h3 { font-size: 16px; color: var(--primary); margin-bottom: 12px; }
+
+    .delivery-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .delivery-time {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .bar-row { margin-bottom: 12px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; font-weight: 600; }
+    .bar-track { height: 10px; background: #ede8de; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #40916c); border-radius: 999px; }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 42, 31, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+    }
+    .modal-header h2 { font-size: 18px; color: var(--primary); }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 2px 8px;
+    }
+    .modal-body { padding: 18px 20px; }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--surface-soft);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .form-field textarea { resize: vertical; min-height: 68px; }
+
+    /* Hoja imprimible (Ticket / Tarjeta) */
+    .print-sheet {
+      border: 1px dashed #bfb5a4;
+      border-radius: 12px;
+      padding: 18px;
+      background: #fffdf9;
+    }
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .print-dedication {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 15px;
+      font-style: italic;
+      color: #4a2f1a;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .main { padding: 14px; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printModal, #printModal * { visibility: visible; }
+      #printModal {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        padding: 0;
+        display: block !important;
+      }
+      #printModal .modal { box-shadow: none; border: none; max-width: 100%; }
+      #printModal .modal-header, #printModal .modal-footer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra superior estilo aplicación de escritorio -->
+  <div class="desktop-bar">
+    <div class="desktop-bar-left">
+      <div class="win-dots" aria-hidden="true">
+        <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+      </div>
+      <strong>DecoFlor Gestión v1.0</strong>
+      <span>· Programa de escritorio Windows (0 €/mes · Offline)</span>
+    </div>
+    <div>
+      <span class="badge-offline">● Sincronización Multi-PC: C/ Alemania ⇄ Hospital Universitario</span>
+    </div>
+  </div>
+
+  <!-- Banner de prueba interactiva -->
+  <div class="demo-banner">
+    <div>
+      <strong>Prueba interactiva preparada para DecoFlor Toledo:</strong> puedes crear encargos nuevos, cambiar estados, imprimir resguardos/tarjetas o exportar a Excel. Todo se guarda en tu navegador para probar sin miedo.
+    </div>
+    <div class="demo-banner-actions">
+      <button class="btn btn-outline btn-sm" id="btnResetDemo" type="button">Restaurar ejemplos</button>
+      <button class="btn btn-primary btn-sm" id="btnExportCsvTop" type="button">Exportar Excel (.csv)</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Barra lateral -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">DF</div>
+        <div>
+          <div class="brand-title">DecoFlor Toledo</div>
+          <div class="brand-sub">C/ Alemania, 1 · Hospital Univ.</div>
+        </div>
+      </div>
+
+      <div class="sede-box">
+        <label for="sedeFilter">Punto de venta activo</label>
+        <select id="sedeFilter" class="sede-select">
+          <option value="TODAS">Todas las sedes (Multi-PC)</option>
+          <option value="C/ Alemania, 1">Tienda C/ Alemania, 1</option>
+          <option value="Hospital Univ. Local 10">Hospital Univ. (Local 10)</option>
+        </select>
+      </div>
+
+      <nav class="nav-menu" aria-label="Secciones del programa">
+        <button class="nav-btn active" data-view="encargos" type="button">
+          <span>📋 Encargos y Pedidos</span>
+          <span class="nav-count" id="navCountEncargos">0</span>
+        </button>
+        <button class="nav-btn" data-view="reparto" type="button">
+          <span>🚚 Hoja de Reparto</span>
+          <span class="nav-count" id="navCountReparto">0</span>
+        </button>
+        <button class="nav-btn" data-view="caja" type="button">
+          <span>💶 Caja y Resumen</span>
+          <span class="nav-count" id="navCountCaja">€</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <strong>Tus 2 tiendas conectadas</strong>
+        <p>📍 C/ Alemania, 1 · 925 22 72 85</p>
+        <p>🏥 Hospital Univ. Local 10 · 925 70 94 51</p>
+        <p style="margin-top:6px;">En la versión instalada (.exe), ambos PCs comparten la base cifrada por OneDrive o Google Drive a <strong>0 €/mes</strong>.</p>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="viewTitle">Encargos y Pedidos</h1>
+          <p id="viewSubtitle">Control diario de ramos, entregas en Hospital Universitario, tanatorios y bodas.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline" id="btnExportCsv" type="button">📥 Exportar Excel</button>
+          <button class="btn btn-primary" id="btnNewOrder" type="button">+ Nuevo encargo</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <section class="kpi-grid" aria-label="Resumen rápido">
+        <div class="kpi-card" data-quick-filter="HOY">
+          <div class="kpi-label">Entregas para hoy</div>
+          <div class="kpi-val" id="kpiHoy">0</div>
+          <div class="kpi-sub">Clic para ver solo hoy</div>
+        </div>
+        <div class="kpi-card" data-quick-filter="URGENTE">
+          <div class="kpi-label">Hospital y Tanatorio</div>
+          <div class="kpi-val" id="kpiUrgentes">0</div>
+          <div class="kpi-sub">Entregas prioritarias</div>
+        </div>
+        <div class="kpi-card" data-quick-filter="PENDIENTE_COBRO">
+          <div class="kpi-label">Pendiente de cobro</div>
+          <div class="kpi-val" id="kpiPendiente">0 €</div>
+          <div class="kpi-sub">Señales y saldos por cerrar</div>
+        </div>
+        <div class="kpi-card" data-quick-filter="TODOS">
+          <div class="kpi-label">Total encargos activos</div>
+          <div class="kpi-val" id="kpiTotal">0 €</div>
+          <div class="kpi-sub" id="kpiCobradoSub">Cobrado: 0 €</div>
+        </div>
+      </section>
+
+      <!-- VISTA 1: ENCARGOS -->
+      <section id="view-encargos">
+        <div class="toolbar">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Buscar por cliente, destinatario, teléfono, planta/habitación, tanatorio o dedicatoria..."
+          />
+          <div class="chip-group" id="filterChips">
+            <button class="chip active" data-filter="TODOS" type="button">Todos</button>
+            <button class="chip" data-filter="HOY" type="button">Hoy</button>
+            <button class="chip" data-filter="Hospital" type="button">Hospital</button>
+            <button class="chip" data-filter="Tanatorio" type="button">Tanatorio</button>
+            <button class="chip" data-filter="Boda / Evento" type="button">Bodas</button>
+            <button class="chip" data-filter="PENDIENTE_COBRO" type="button">Falta cobro</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Encargo / Sede</th>
+                  <th>Entrega</th>
+                  <th>Cliente y Destinatario</th>
+                  <th>Trabajo y Tarjeta / Banda</th>
+                  <th>Importe</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: HOJA DE REPARTO -->
+      <section id="view-reparto" class="hidden">
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>🚚 Repartos de Hoy (pendientes y en curso)</h3>
+            <div id="repartoHoyList"></div>
+          </div>
+          <div class="card-box">
+            <h3>📅 Próximos Días y Eventos (Bodas / Reservas)</h3>
+            <div id="repartoProximosList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: CAJA Y RESUMEN -->
+      <section id="view-caja" class="hidden">
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>🏪 Comparativa por Punto de Venta</h3>
+            <div id="cajaSedesBox"></div>
+          </div>
+          <div class="card-box">
+            <h3>💐 Ingresos por Tipo de Servicio</h3>
+            <div id="cajaCategoriasBox"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL NUEVO / EDITAR ENCARGO -->
+  <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="orderModalTitle">Nuevo encargo — DecoFlor Toledo</h2>
+        <button class="modal-close" data-close-modal="orderModal" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="orderForm">
+        <div class="modal-body">
+          <input type="hidden" id="fId" />
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="fSede">Tienda / Sede</label>
+              <select id="fSede" required>
+                <option value="C/ Alemania, 1">C/ Alemania, 1</option>
+                <option value="Hospital Univ. Local 10">Hospital Univ. Local 10</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fCategoria">Categoría</label>
+              <select id="fCategoria" required>
+                <option value="Ramo / Centro">Ramo / Centro</option>
+                <option value="Hospital">Hospital (Planta / Habitación)</option>
+                <option value="Tanatorio">Tanatorio / Corona</option>
+                <option value="Boda / Evento">Boda / Evento</option>
+                <option value="Planta / Regalo">Planta / Regalo</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fCliente">Cliente que encarga</label>
+              <input id="fCliente" type="text" placeholder="Ej. Carmen Ortiz" required />
+            </div>
+            <div class="form-field">
+              <label for="fTelefono">Teléfono cliente</label>
+              <input id="fTelefono" type="tel" placeholder="Ej. 612 345 678" required />
+            </div>
+            <div class="form-field">
+              <label for="fDestinatario">Destinatario / Familia</label>
+              <input id="fDestinatario" type="text" placeholder="Ej. María López (Hab. 412)" required />
+            </div>
+            <div class="form-field">
+              <label for="fDireccion">Dirección / Planta / Sala</label>
+              <input id="fDireccion" type="text" placeholder="Ej. Hospital Univ. Planta 4, Hab. 412" required />
+            </div>
+            <div class="form-field">
+              <label for="fFecha">Fecha de entrega</label>
+              <input id="fFecha" type="date" required />
+            </div>
+            <div class="form-field">
+              <label for="fHora">Franja / Hora</label>
+              <input id="fHora" type="text" placeholder="Ej. 11:30 o Mañana 10-13h" required />
+            </div>
+            <div class="form-field full">
+              <label for="fDescripcion">Descripción del arreglo / flores</label>
+              <input id="fDescripcion" type="text" placeholder="Ej. Centro rosas blancas y eucalipto + jarrón" required />
+            </div>
+            <div class="form-field full">
+              <label for="fTarjeta">Texto de tarjeta dedicatoria o banda funeraria</label>
+              <textarea id="fTarjeta" placeholder="Escribe el texto exacto que irá impreso en la tarjeta o cinta..."></textarea>
+            </div>
+            <div class="form-field">
+              <label for="fTotal">Importe total (€)</label>
+              <input id="fTotal" type="number" min="0" step="0.5" value="45" required />
+            </div>
+            <div class="form-field">
+              <label for="fPagado">Cobrado / Señal entregada (€)</label>
+              <input id="fPagado" type="number" min="0" step="0.5" value="45" required />
+            </div>
+            <div class="form-field full">
+              <label for="fEstado">Estado del pedido</label>
+              <select id="fEstado">
+                <option value="Pendiente">Pendiente</option>
+                <option value="En preparación">En preparación</option>
+                <option value="En reparto">En reparto</option>
+                <option value="Entregado">Entregado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-close-modal="orderModal" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar encargo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL IMPRIMIR RESGUARDO / TARJETA -->
+  <div class="modal-backdrop" id="printModal" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="printModalTitle">Hoja de Encargo y Tarjeta — Vista previa</h2>
+        <button class="modal-close" data-close-modal="printModal" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" id="printContent"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close-modal="printModal" type="button">Cerrar</button>
+        <button class="btn btn-primary" id="btnDoPrint" type="button">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'decoflor_toledo_demo_v1';
+
+      function getTodayISO(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function createSeedOrders() {
+        const hoy = getTodayISO(0);
+        const manana = getTodayISO(1);
+        const sabado = getTodayISO(4);
+        return [
+          {
+            id: 'DF-1041',
+            sede: 'Hospital Univ. Local 10',
+            categoria: 'Hospital',
+            cliente: 'Carlos Mendoza',
+            telefono: '634 812 904',
+            destinatario: 'Elena Ruiz (Maternidad)',
+            direccion: 'Hospital Univ. Toledo · Planta 3, Hab. 318',
+            fecha: hoy,
+            hora: '11:30',
+            descripcion: 'Centro nacimiento tonos suaves + osito pequeño',
+            tarjeta: '¡Bienvenida al mundo, Sofía! Mucha salud y alegría para los papás.',
+            total: 58,
+            pagado: 58,
+            estado: 'En reparto',
+          },
+          {
+            id: 'DF-1042',
+            sede: 'C/ Alemania, 1',
+            categoria: 'Tanatorio',
+            cliente: 'Familia Serrano López',
+            telefono: '655 210 448',
+            destinatario: 'Tanatorio de Toledo · Sala 4',
+            direccion: 'Tanatorio Toledo (Ctra. Madrid) · Sala 4',
+            fecha: hoy,
+            hora: '12:45',
+            descripcion: 'Corona clásica rosas blancas y lilium con banda',
+            tarjeta: 'BANDA: Tus sobrinos y familia no te olvidan.',
+            total: 185,
+            pagado: 185,
+            estado: 'En preparación',
+          },
+          {
+            id: 'DF-1043',
+            sede: 'C/ Alemania, 1',
+            categoria: 'Ramo / Centro',
+            cliente: 'Javier Domínguez',
+            telefono: '609 441 215',
+            destinatario: 'Laura Morales',
+            direccion: 'Avda. Europa, 14, 2ºB · Toledo',
+            fecha: hoy,
+            hora: '17:30',
+            descripcion: 'Ramo silvestre XL con 12 rosas rojas y paniculata',
+            tarjeta: 'Feliz 10º aniversario, cariño. Por mil años más juntos.',
+            total: 65,
+            pagado: 30,
+            estado: 'Pendiente',
+          },
+          {
+            id: 'DF-1044',
+            sede: 'Hospital Univ. Local 10',
+            categoria: 'Planta / Regalo',
+            cliente: 'Ana Belén Gómez',
+            telefono: '678 190 332',
+            destinatario: 'Recoge en tienda Hospital',
+            direccion: 'Recogida en Local 10 (Hospital Univ.)',
+            fecha: hoy,
+            hora: '19:00',
+            descripcion: 'Orquídea Phalaenopsis 2 varas con maceta cerámica',
+            tarjeta: 'Gracias por cuidarnos siempre tan bien.',
+            total: 39,
+            pagado: 39,
+            estado: 'Entregado',
+          },
+          {
+            id: 'DF-1045',
+            sede: 'C/ Alemania, 1',
+            categoria: 'Ramo / Centro',
+            cliente: 'Hotel Cigarral Toledo',
+            telefono: '925 22 00 11',
+            destinatario: 'Recepción Hotel Cigarral',
+            direccion: 'Ctra. Piedrabuena · Toledo',
+            fecha: manana,
+            hora: '09:30',
+            descripcion: '4 centros recepción flor de temporada tonos crema',
+            tarjeta: 'Sin tarjeta · Albarán mensual empresa',
+            total: 220,
+            pagado: 0,
+            estado: 'Pendiente',
+          },
+          {
+            id: 'DF-1046',
+            sede: 'C/ Alemania, 1',
+            categoria: 'Boda / Evento',
+            cliente: 'Marta y Luis (Boda)',
+            telefono: '622 987 103',
+            destinatario: 'Iglesia San Juan de los Reyes + Cigarral',
+            direccion: 'Casco Histórico Toledo · Entrega 10:30',
+            fecha: sabado,
+            hora: '10:30',
+            descripcion: 'Ramo novia preservado + 3 prendidos + 6 centros iglesia + coche',
+            tarjeta: 'Prueba final jueves 18:00 en tienda C/ Alemania.',
+            total: 890,
+            pagado: 450,
+            estado: 'En preparación',
+          },
+        ];
+      }
+
+      let orders = loadOrders();
+      let currentView = 'encargos';
+      let currentSede = 'TODAS';
+      let currentFilter = 'TODOS';
+      let currentSearch = '';
+
+      function loadOrders() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        const seed = createSeedOrders();
+        saveOrders(seed);
+        return seed;
+      }
+
+      function saveOrders(list) {
+        orders = list;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function formatEur(n) {
+        return Number(n || 0).toLocaleString('es-ES', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        }) + ' €';
+      }
+
+      function formatDateES(iso) {
+        if (!iso) return '';
+        const hoy = getTodayISO(0);
+        const manana = getTodayISO(1);
+        if (iso === hoy) return 'Hoy';
+        if (iso === manana) return 'Mañana';
+        const parts = iso.split('-');
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function getSedeFilteredOrders() {
+        if (currentSede === 'TODAS') return orders;
+        return orders.filter((o) => o.sede === currentSede);
+      }
+
+      function getFilteredOrders() {
+        const hoy = getTodayISO(0);
+        const q = currentSearch.trim().toLowerCase();
+        return getSedeFilteredOrders().filter((o) => {
+          if (currentFilter === 'HOY' && o.fecha !== hoy) return false;
+          if (currentFilter === 'URGENTE' && o.categoria !== 'Hospital' && o.categoria !== 'Tanatorio') return false;
+          if (currentFilter === 'PENDIENTE_COBRO' && Number(o.total) - Number(o.pagado) <= 0) return false;
+          if (['Hospital', 'Tanatorio', 'Boda / Evento'].includes(currentFilter) && o.categoria !== currentFilter) return false;
+
+          if (q) {
+            const hay = [
+              o.id, o.sede, o.categoria, o.cliente, o.telefono,
+              o.destinatario, o.direccion, o.descripcion, o.tarjeta, o.estado,
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function statusClass(estado) {
+        if (estado === 'Entregado') return 'st-entregado';
+        if (estado === 'En reparto') return 'st-reparto';
+        if (estado === 'En preparación') return 'st-preparacion';
+        return 'st-pendiente';
+      }
+
+      function catClass(cat) {
+        if (cat === 'Hospital') return 'cat-tag cat-hospital';
+        if (cat === 'Tanatorio') return 'cat-tag cat-tanatorio';
+        if (cat === 'Boda / Evento') return 'cat-tag cat-boda';
+        return 'cat-tag';
+      }
+
+      function nextStatus(estado) {
+        const flow = ['Pendiente', 'En preparación', 'En reparto', 'Entregado'];
+        const idx = flow.indexOf(estado);
+        return flow[(idx + 1) % flow.length];
+      }
+
+      function renderAll() {
+        const sedeOrders = getSedeFilteredOrders();
+        const hoy = getTodayISO(0);
+
+        // KPIs
+        const hoyCount = sedeOrders.filter((o) => o.fecha === hoy).length;
+        const urgCount = sedeOrders.filter((o) => (o.categoria === 'Hospital' || o.categoria === 'Tanatorio') && o.estado !== 'Entregado').length;
+        const totalSum = sedeOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+        const cobradoSum = sedeOrders.reduce((s, o) => s + Number(o.pagado || 0), 0);
+        const pendienteSum = Math.max(0, totalSum - cobradoSum);
+
+        document.getElementById('kpiHoy').textContent = hoyCount;
+        document.getElementById('kpiUrgentes').textContent = urgCount;
+        document.getElementById('kpiPendiente').textContent = formatEur(pendienteSum);
+        document.getElementById('kpiTotal').textContent = formatEur(totalSum);
+        document.getElementById('kpiCobradoSub').textContent = `Cobrado: ${formatEur(cobradoSum)}`;
+
+        document.getElementById('navCountEncargos').textContent = sedeOrders.length;
+        document.getElementById('navCountReparto').textContent = sedeOrders.filter((o) => o.estado !== 'Entregado').length;
+
+        renderTable();
+        renderReparto(sedeOrders);
+        renderCaja(sedeOrders);
+      }
+
+      function renderTable() {
+        const list = getFilteredOrders();
+        const tbody = document.getElementById('ordersTableBody');
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--muted);">No hay encargos que coincidan con este filtro.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map((o) => {
+          const saldo = Number(o.total) - Number(o.pagado);
+          return `
+            <tr>
+              <td>
+                <div class="order-id">${escapeHtml(o.id)}</div>
+                <span class="muted-sm">${escapeHtml(o.sede)}</span>
+              </td>
+              <td>
+                <strong>${escapeHtml(formatDateES(o.fecha))}</strong>
+                <span class="muted-sm">${escapeHtml(o.hora)}</span>
+              </td>
+              <td>
+                <strong>${escapeHtml(o.cliente)}</strong>
+                <span class="muted-sm">📞 ${escapeHtml(o.telefono)}</span>
+                <span class="muted-sm">→ <strong>${escapeHtml(o.destinatario)}</strong></span>
+                <span class="muted-sm">${escapeHtml(o.direccion)}</span>
+              </td>
+              <td>
+                <span class="${catClass(o.categoria)}">${escapeHtml(o.categoria)}</span>
+                <div>${escapeHtml(o.descripcion)}</div>
+                ${o.tarjeta ? `<div class="card-quote">“${escapeHtml(o.tarjeta)}”</div>` : ''}
+              </td>
+              <td>
+                <strong>${formatEur(o.total)}</strong>
+                ${saldo > 0
+                  ? `<span class="muted-sm money-due">Falta: ${formatEur(saldo)}</span>`
+                  : `<span class="muted-sm money-ok">Pagado 100 %</span>`
+                }
+              </td>
+              <td>
+                <span class="pill ${statusClass(o.estado)}">${escapeHtml(o.estado)}</span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn btn-outline btn-sm" data-action="advance" data-id="${escapeHtml(o.id)}" title="Avanzar estado">Siguiente ▶</button>
+                  ${saldo > 0 ? `<button class="btn btn-outline btn-sm" data-action="pay" data-id="${escapeHtml(o.id)}" title="Marcar cobrado">€ Cobrar</button>` : ''}
+                  <button class="btn btn-outline btn-sm" data-action="print" data-id="${escapeHtml(o.id)}" title="Imprimir hoja y tarjeta">🖨️</button>
+                  <button class="btn btn-outline btn-sm" data-action="edit" data-id="${escapeHtml(o.id)}" title="Editar encargo">✏️</button>
+                  <button class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHtml(o.id)}" title="Eliminar">✕</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderReparto(sedeOrders) {
+        const hoy = getTodayISO(0);
+        const hoyList = sedeOrders.filter((o) => o.fecha === hoy && o.estado !== 'Entregado');
+        const proxList = sedeOrders.filter((o) => o.fecha > hoy && o.estado !== 'Entregado');
+
+        const renderItems = (arr, emptyTxt) => {
+          if (arr.length === 0) return `<p style="color:var(--muted); font-size:13px;">${emptyTxt}</p>`;
+          return arr.map((o) => `
+            <div class="delivery-item">
+              <div>
+                <span class="${catClass(o.categoria)}">${escapeHtml(o.categoria)}</span>
+                <strong>${escapeHtml(o.destinatario)}</strong>
+                <span class="muted-sm">📍 ${escapeHtml(o.direccion)}</span>
+                <span class="muted-sm">💐 ${escapeHtml(o.descripcion)}</span>
+                <span class="muted-sm">🏪 ${escapeHtml(o.sede)} · Tel: ${escapeHtml(o.telefono)}</span>
+              </div>
+              <div style="text-align:right;">
+                <div class="delivery-time">${escapeHtml(formatDateES(o.fecha))} · ${escapeHtml(o.hora)}</div>
+                <div style="margin-top:6px;">
+                  <button class="btn btn-primary btn-sm" data-action="deliver" data-id="${escapeHtml(o.id)}">✓ Entregado</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        };
+
+        document.getElementById('repartoHoyList').innerHTML = renderItems(hoyList, '¡Todos los repartos de hoy están entregados!');
+        document.getElementById('repartoProximosList').innerHTML = renderItems(proxList, 'No hay entregas programadas para los próximos días.');
+      }
+
+      function renderCaja(sedeOrders) {
+        const sedes = ['C/ Alemania, 1', 'Hospital Univ. Local 10'];
+        const maxSede = Math.max(1, ...sedes.map((s) => orders.filter((o) => o.sede === s).reduce((acc, o) => acc + Number(o.total), 0)));
+
+        document.getElementById('cajaSedesBox').innerHTML = sedes.map((s) => {
+          const list = orders.filter((o) => o.sede === s);
+          const tot = list.reduce((a, o) => a + Number(o.total), 0);
+          const cob = list.reduce((a, o) => a + Number(o.pagado), 0);
+          const pct = Math.round((tot / maxSede) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>${escapeHtml(s)} (${list.length} pedidos)</span>
+                <span>${formatEur(tot)} <small style="color:var(--ok);">(${formatEur(cob)} cobrado)</small></span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+
+        const cats = ['Ramo / Centro', 'Hospital', 'Tanatorio', 'Boda / Evento', 'Planta / Regalo'];
+        const maxCat = Math.max(1, ...cats.map((c) => sedeOrders.filter((o) => o.categoria === c).reduce((a, o) => a + Number(o.total), 0)));
+
+        document.getElementById('cajaCategoriasBox').innerHTML = cats.map((c) => {
+          const list = sedeOrders.filter((o) => o.categoria === c);
+          const tot = list.reduce((a, o) => a + Number(o.total), 0);
+          const pct = Math.round((tot / maxCat) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>${escapeHtml(c)} (${list.length})</span>
+                <span>${formatEur(tot)}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openOrderModal(order) {
+        document.getElementById('orderModalTitle').textContent = order
+          ? `Editar encargo ${order.id}`
+          : 'Nuevo encargo — DecoFlor Toledo';
+        document.getElementById('fId').value = order ? order.id : '';
+        document.getElementById('fSede').value = order ? order.sede : (currentSede !== 'TODAS' ? currentSede : 'C/ Alemania, 1');
+        document.getElementById('fCategoria').value = order ? order.categoria : 'Ramo / Centro';
+        document.getElementById('fCliente').value = order ? order.cliente : '';
+        document.getElementById('fTelefono').value = order ? order.telefono : '';
+        document.getElementById('fDestinatario').value = order ? order.destinatario : '';
+        document.getElementById('fDireccion').value = order ? order.direccion : '';
+        document.getElementById('fFecha').value = order ? order.fecha : getTodayISO(0);
+        document.getElementById('fHora').value = order ? order.hora : '12:00';
+        document.getElementById('fDescripcion').value = order ? order.descripcion : '';
+        document.getElementById('fTarjeta').value = order ? order.tarjeta : '';
+        document.getElementById('fTotal').value = order ? order.total : 45;
+        document.getElementById('fPagado').value = order ? order.pagado : 45;
+        document.getElementById('fEstado').value = order ? order.estado : 'Pendiente';
+        document.getElementById('orderModal').classList.add('open');
+      }
+
+      function openPrintModal(order) {
+        const saldo = Math.max(0, Number(order.total) - Number(order.pagado));
+        document.getElementById('printContent').innerHTML = `
+          <div class="print-sheet">
+            <div class="print-header">
+              <div>
+                <strong style="font-size:18px; color:var(--primary);">DecoFlor Toledo</strong>
+                <div style="font-size:12px; color:var(--muted);">C/ Alemania, 1 (925 22 72 85) · Hospital Univ. Local 10 (925 70 94 51)</div>
+              </div>
+              <div style="text-align:right;">
+                <strong style="font-size:16px; color:var(--primary);">${escapeHtml(order.id)}</strong>
+                <div style="font-size:12px; color:var(--muted);">${escapeHtml(order.sede)}</div>
+              </div>
+            </div>
+            <p><strong>Entrega:</strong> ${escapeHtml(formatDateES(order.fecha))} a las ${escapeHtml(order.hora)} · <strong>Tipo:</strong> ${escapeHtml(order.categoria)}</p>
+            <p style="margin-top:6px;"><strong>Cliente:</strong> ${escapeHtml(order.cliente)} (${escapeHtml(order.telefono)})</p>
+            <p style="margin-top:6px;"><strong>Destinatario:</strong> ${escapeHtml(order.destinatario)}</p>
+            <p style="margin-top:6px;"><strong>Dirección / Sala:</strong> ${escapeHtml(order.direccion)}</p>
+            <p style="margin-top:10px;"><strong>Arreglo:</strong> ${escapeHtml(order.descripcion)}</p>
+            <p style="margin-top:10px;">
+              <strong>Importe:</strong> ${formatEur(order.total)} ·
+              <strong>Entregado:</strong> ${formatEur(order.pagado)} ·
+              <strong>Pendiente:</strong> ${formatEur(saldo)}
+            </p>
+            ${order.tarjeta ? `<div class="print-dedication"><strong>Texto Tarjeta / Banda:</strong><br/>“${escapeHtml(order.tarjeta)}”</div>` : ''}
+          </div>
+        `;
+        document.getElementById('printModal').classList.add('open');
+      }
+
+      function exportCSV() {
+        const list = getSedeFilteredOrders();
+        const headers = ['ID', 'Sede', 'Categoria', 'Fecha', 'Hora', 'Cliente', 'Telefono', 'Destinatario', 'Direccion', 'Descripcion', 'Tarjeta', 'Total_EUR', 'Cobrado_EUR', 'Pendiente_EUR', 'Estado'];
+        const rows = list.map((o) => [
+          o.id, o.sede, o.categoria, o.fecha, o.hora, o.cliente, o.telefono,
+          o.destinatario, o.direccion, o.descripcion, o.tarjeta,
+          o.total, o.pagado, Math.max(0, Number(o.total) - Number(o.pagado)), o.estado,
+        ]);
+        const csv = '\uFEFF' + [headers, ...rows]
+          .map((r) => r.map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(';'))
+          .join('\r\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `DecoFlor_Toledo_Encargos_${getTodayISO(0)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Excel (.csv) descargado correctamente');
+      }
+
+      function switchView(view) {
+        currentView = view;
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.view === view);
+        });
+        ['encargos', 'reparto', 'caja'].forEach((v) => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        });
+        const meta = {
+          encargos: ['Encargos y Pedidos', 'Control diario de ramos, entregas en Hospital Universitario, tanatorios y bodas.'],
+          reparto: ['Hoja de Reparto', 'Entregas pendientes ordenadas para repartidor y recogidas en tienda.'],
+          caja: ['Caja y Resumen por Sede', 'Comparativa en tiempo real entre C/ Alemania, 1 y Hospital Universitario.'],
+        };
+        document.getElementById('viewTitle').textContent = meta[view][0];
+        document.getElementById('viewSubtitle').textContent = meta[view][1];
+      }
+
+      function setFilter(f) {
+        currentFilter = f;
+        document.querySelectorAll('#filterChips .chip').forEach((c) => {
+          c.classList.toggle('active', c.dataset.filter === f);
+        });
+        if (currentView !== 'encargos') switchView('encargos');
+        renderTable();
+      }
+
+      // Eventos
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById('sedeFilter').addEventListener('change', (e) => {
+        currentSede = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        currentSearch = e.target.value;
+        renderTable();
+      });
+
+      document.querySelectorAll('#filterChips .chip').forEach((chip) => {
+        chip.addEventListener('click', () => setFilter(chip.dataset.filter));
+      });
+
+      document.querySelectorAll('.kpi-card').forEach((card) => {
+        card.addEventListener('click', () => setFilter(card.dataset.quickFilter));
+      });
+
+      document.getElementById('btnNewOrder').addEventListener('click', () => openOrderModal(null));
+      document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+      document.getElementById('btnExportCsvTop').addEventListener('click', exportCSV);
+      document.getElementById('btnDoPrint').addEventListener('click', () => window.print());
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        saveOrders(createSeedOrders());
+        currentFilter = 'TODOS';
+        currentSearch = '';
+        document.getElementById('searchInput').value = '';
+        setFilter('TODOS');
+        renderAll();
+        showToast('Ejemplos de DecoFlor restaurados');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.closeModal).classList.remove('open');
+        });
+      });
+
+      document.getElementById('orderForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const existingId = document.getElementById('fId').value;
+        const nextNum = 1041 + orders.length + Math.floor(Math.random() * 5);
+        const item = {
+          id: existingId || `DF-${nextNum}`,
+          sede: document.getElementById('fSede').value,
+          categoria: document.getElementById('fCategoria').value,
+          cliente: document.getElementById('fCliente').value.trim(),
+          telefono: document.getElementById('fTelefono').value.trim(),
+          destinatario: document.getElementById('fDestinatario').value.trim(),
+          direccion: document.getElementById('fDireccion').value.trim(),
+          fecha: document.getElementById('fFecha').value,
+          hora: document.getElementById('fHora').value.trim(),
+          descripcion: document.getElementById('fDescripcion').value.trim(),
+          tarjeta: document.getElementById('fTarjeta').value.trim(),
+          total: Number(document.getElementById('fTotal').value || 0),
+          pagado: Number(document.getElementById('fPagado').value || 0),
+          estado: document.getElementById('fEstado').value,
+        };
+
+        if (existingId) {
+          saveOrders(orders.map((o) => (o.id === existingId ? item : o)));
+          showToast(`Encargo ${item.id} actualizado`);
+        } else {
+          saveOrders([item, ...orders]);
+          showToast(`Encargo ${item.id} creado`);
+        }
+        document.getElementById('orderModal').classList.remove('open');
+        renderAll();
+      });
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const target = orders.find((o) => o.id === id);
+        if (!target) return;
+
+        if (action === 'advance') {
+          const ns = nextStatus(target.estado);
+          saveOrders(orders.map((o) => (o.id === id ? { ...o, estado: ns } : o)));
+          showToast(`${id} → ${ns}`);
+          renderAll();
+        } else if (action === 'deliver') {
+          saveOrders(orders.map((o) => (o.id === id ? { ...o, estado: 'Entregado' } : o)));
+          showToast(`${id} marcado como Entregado`);
+          renderAll();
+        } else if (action === 'pay') {
+          saveOrders(orders.map((o) => (o.id === id ? { ...o, pagado: o.total } : o)));
+          showToast(`${id} cobrado al 100 %`);
+          renderAll();
+        } else if (action === 'print') {
+          openPrintModal(target);
+        } else if (action === 'edit') {
+          openOrderModal(target);
+        } else if (action === 'delete') {
+          saveOrders(orders.filter((o) => o.id !== id));
+          showToast(`Encargo ${id} eliminado`);
+          renderAll();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
